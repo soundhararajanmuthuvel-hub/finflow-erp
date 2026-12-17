@@ -137,101 +137,104 @@ export const Dashboard: React.FC = () => {
       </div>
 
       {/* Quick Actions Bar */}
-      <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
-          Quick Actions
-        </p>
+      <div className="bg-white rounded-2xl border border-[#E5EAE6] p-4 shadow-sm">
+        <div className="mb-3">
+          <p className="text-sm font-bold text-[#17221E]">Quick Actions</p>
+          <p className="text-xs text-[#69756F]">Perform your daily finance operations quickly.</p>
+        </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-          <AccessibleButton
-            variant="outline"
-            size="normal"
-            icon={Receipt}
-            onClick={() => setRepaymentModalOpen(true)}
-            className="justify-start text-left"
-          >
-            Receive Payment
-          </AccessibleButton>
-          <AccessibleButton
-            variant="outline"
-            size="normal"
-            icon={Users}
+          <button
+            type="button"
             onClick={() => navigate('/clients')}
-            className="justify-start text-left"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#064E3B] text-white px-3 py-3 text-xs font-semibold shadow-sm hover:bg-[#0F766E] transition-colors"
           >
-            Add Client
-          </AccessibleButton>
-          <AccessibleButton
-            variant="outline"
-            size="normal"
-            icon={PlusCircle}
+            <Users className="h-5 w-5" />
+            <span>Add Client</span>
+          </button>
+          <button
+            type="button"
             onClick={() => navigate('/deals/new')}
-            className="justify-start text-left"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F7F8F5] border border-[#E5EAE6] text-[#17221E] px-3 py-3 text-xs font-semibold hover:bg-emerald-50 transition-colors"
           >
-            Create Deal
-          </AccessibleButton>
-          <AccessibleButton
-            variant="outline"
-            size="normal"
-            icon={TrendingUp}
+            <PlusCircle className="h-5 w-5 text-[#064E3B]" />
+            <span>Create Finance Deal</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setRepaymentModalOpen(true)}
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F7F8F5] border border-[#E5EAE6] text-[#17221E] px-3 py-3 text-xs font-semibold hover:bg-emerald-50 transition-colors"
+          >
+            <Receipt className="h-5 w-5 text-[#064E3B]" />
+            <span>Receive Payment</span>
+          </button>
+          <button
+            type="button"
             onClick={() => navigate('/investors')}
-            className="justify-start text-left"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F7F8F5] border border-[#E5EAE6] text-[#17221E] px-3 py-3 text-xs font-semibold hover:bg-emerald-50 transition-colors"
           >
-            Add Investor
-          </AccessibleButton>
-          <AccessibleButton
-            variant="outline"
-            size="normal"
-            icon={Landmark}
+            <TrendingUp className="h-5 w-5 text-[#064E3B]" />
+            <span>Add Investor</span>
+          </button>
+          <button
+            type="button"
             onClick={() => navigate('/partners')}
-            className="justify-start text-left"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F7F8F5] border border-[#E5EAE6] text-[#17221E] px-3 py-3 text-xs font-semibold hover:bg-emerald-50 transition-colors"
           >
-            Add Partner
-          </AccessibleButton>
-          <AccessibleButton
-            variant="outline"
-            size="normal"
-            icon={FileSpreadsheet}
+            <Landmark className="h-5 w-5 text-[#064E3B]" />
+            <span>Add Partner</span>
+          </button>
+          <button
+            type="button"
             onClick={() => navigate('/reports')}
-            className="justify-start text-left"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F7F8F5] border border-[#E5EAE6] text-[#17221E] px-3 py-3 text-xs font-semibold hover:bg-emerald-50 transition-colors"
           >
-            View Reports
-          </AccessibleButton>
+            <FileSpreadsheet className="h-5 w-5 text-[#064E3B]" />
+            <span>View Reports</span>
+          </button>
         </div>
       </div>
 
-      {/* Primary KPI Cards Grid (4 cards on desktop, 2 on tablet, 1 on mobile) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      {/* Primary KPI Cards Grid (5 cards matching reference layout) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <StatCard
-          title="Active Finance Portfolio"
+          title="Total Active Finance"
           value={formatCurrency(kpis.totalActiveFinance)}
-          subtitle={`${kpis.activeDealsCount} active client deals`}
+          subtitle="Total principal given"
           icon={Wallet}
-          colorScheme="maroon"
+          colorScheme="emerald"
           onClick={() => navigate('/deals')}
         />
         <StatCard
-          title="Client Outstanding"
+          title="Money Received"
+          value={formatCurrency(kpis.interestCollected)}
+          subtitle="Principal + ROI received"
+          icon={CircleDollarSign}
+          colorScheme="emerald"
+          onClick={() => navigate('/repayments')}
+        />
+        <StatCard
+          title="Outstanding Principal"
           value={formatCurrency(kpis.totalClientOutstanding)}
           subtitle="Money still to be received"
           icon={CreditCard}
-          colorScheme="blue"
+          colorScheme="amber"
           onClick={() => navigate('/clients')}
         />
         <StatCard
-          title="Outside Investor Capital"
-          value={formatCurrency(kpis.totalInvestorCapital)}
-          subtitle={`Pending: ${formatCurrency(kpis.investorReturnsPending)}`}
+          title="ROI Earned"
+          value={formatCurrency(kpis.companyProfit)}
+          subtitle="Total profit earned"
           icon={TrendingUp}
-          colorScheme="purple"
-          onClick={() => navigate('/investors')}
+          colorScheme="blue"
+          onClick={() => navigate('/ledger')}
         />
         <StatCard
-          title="Company Net Profit"
-          value={formatCurrency(kpis.companyProfit)}
-          subtitle="Commissions + margin"
-          icon={CircleDollarSign}
-          colorScheme="emerald"
-          onClick={() => navigate('/ledger')}
+          title="ROI Paid"
+          value={formatCurrency(kpis.investorReturnsPending)}
+          subtitle="Profit already paid"
+          icon={Percent}
+          colorScheme="maroon"
+          onClick={() => navigate('/investors')}
         />
       </div>
 

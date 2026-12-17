@@ -135,7 +135,7 @@ export const Dashboard: React.FC = () => {
             onClick={() => setRepaymentModalOpen(true)}
             className="justify-start text-left"
           >
-            Record Repayment
+            Receive Payment
           </AccessibleButton>
           <AccessibleButton
             variant="outline"
@@ -198,7 +198,7 @@ export const Dashboard: React.FC = () => {
         <StatCard
           title="Client Outstanding"
           value={formatCurrency(kpis.totalClientOutstanding)}
-          subtitle="Principal + expected charges"
+          subtitle="Money still to be received"
           icon={CreditCard}
           colorScheme="blue"
           onClick={() => navigate('/clients')}

@@ -17,6 +17,7 @@ import {
   Users,
   Landmark,
   FileSpreadsheet,
+  HelpCircle,
 } from 'lucide-react';
 import {
   AreaChart,
@@ -35,11 +36,15 @@ import { AccessibleButton, AccessibleCard } from '../../components/common/Access
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { useNavigate } from 'react-router-dom';
 import { RecordRepaymentModal } from '../repayments/RecordRepaymentModal';
+import { OnboardingModal } from '../../components/common/OnboardingModal';
 
 export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [repaymentModalOpen, setRepaymentModalOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(
+    () => localStorage.getItem('finflow_onboarding_completed') !== 'true'
+  );
 
   const firstName = user?.fullName ? user.fullName.split(' ')[0] : 'Operator';
 
@@ -109,6 +114,15 @@ export const Dashboard: React.FC = () => {
             className="w-full sm:w-auto justify-center"
           >
             Record Repayment
+          </AccessibleButton>
+          <AccessibleButton
+            variant="outline"
+            size="normal"
+            icon={HelpCircle}
+            onClick={() => setOnboardingOpen(true)}
+            className="w-full sm:w-auto justify-center"
+          >
+            Quick Guide
           </AccessibleButton>
           <AccessibleButton
             variant="primary"
@@ -493,6 +507,10 @@ export const Dashboard: React.FC = () => {
           setRepaymentModalOpen(false);
           refetch();
         }}
+      />
+      <OnboardingModal
+        isOpen={onboardingOpen}
+        onClose={() => setOnboardingOpen(false)}
       />
     </div>
   );

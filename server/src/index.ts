@@ -6,6 +6,7 @@ import morgan from 'morgan';
 import { config } from './config/index.js';
 import routes from './routes/index.js';
 import { errorHandler } from './middleware/error.js';
+import { isOriginAllowed } from './utils/cors.js';
 
 const app = express();
 
@@ -14,25 +15,9 @@ app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, health checks)
-      if (!origin) return callback(null, true);
-
-      // Exact match in configured origins
-      if (config.corsOrigins.includes(origin)) {
+      if (isOriginAllowed(origin, config)) {
         return callback(null, true);
       }
-
-      // Allow localhost in development only
-      if (config.nodeEnv === 'development' && (origin.includes('localhost') || origin.includes('127.0.0.1'))) {
-        return callback(null, true);
-      }
-
-      // Allow Vercel preview/production domains if configured with vercel.app
-      if (config.corsOrigins.some((allowed) => allowed.includes('vercel.app')) && origin.endsWith('.vercel.app')) {
-        return callback(null, true);
-      }
-
-      // Reject unknown origins
       return callback(new Error('Not allowed by CORS'));
     },
     credentials: true,

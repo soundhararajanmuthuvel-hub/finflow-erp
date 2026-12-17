@@ -11,6 +11,8 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const rawCors = process.env.CORS_ORIGIN || 'http://localhost:5173,http://localhost:5174,http://localhost:3000';
 const corsOrigins = rawCors.split(',').map((o) => o.trim()).filter(Boolean);
+const rawPreviewCors = process.env.CORS_PREVIEW_ORIGINS || '';
+const corsPreviewOrigins = rawPreviewCors.split(',').map((o) => o.trim()).filter(Boolean);
 
 export const config = {
   port: parseInt(process.env.PORT || '5000', 10),
@@ -21,6 +23,7 @@ export const config = {
   jwtExpiresIn: '24h',
   jwtRefreshExpiresIn: '7d',
   corsOrigins,
+  corsPreviewOrigins,
 };
 
 // Fail fast in production if required secrets are missing

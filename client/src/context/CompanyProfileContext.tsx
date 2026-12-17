@@ -33,8 +33,8 @@ interface CompanyProfileContextType {
 
 const defaultCompany: CompanyProfile = {
   id: '00000000-0000-0000-0000-000000000001',
-  name: 'Sri Lakshmi Finance Solutions',
-  legalName: 'Sri Lakshmi Finance & Investments Pvt. Ltd.',
+  name: 'Company Not Configured',
+  legalName: '',
   website: 'www.srilakshmifinance.com',
   email: 'contact@srilakshmifinance.com',
   phone: '+91 98765 43210',

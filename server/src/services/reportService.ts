@@ -76,12 +76,7 @@ export class ReportService {
         investorCode: true,
         name: true,
         phone: true,
-        email: true,
-        pan: true,
         status: true,
-        bankName: true,
-        bankAccountNo: true,
-        ifscCode: true,
         _count: {
           select: { fundings: true },
         },
@@ -664,7 +659,6 @@ export class ReportService {
         { name: { contains: q, mode: 'insensitive' } },
         { partnerCode: { contains: q, mode: 'insensitive' } },
         { phone: { contains: q } },
-        { pan: { contains: q, mode: 'insensitive' } },
       ];
     }
 
@@ -676,8 +670,6 @@ export class ReportService {
         partnerCode: true,
         name: true,
         phone: true,
-        email: true,
-        pan: true,
         capitalContribution: true,
         sharePercentage: true,
         status: true,

@@ -45,18 +45,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
   return (
     <aside
       className={clsx(
-        'bg-[#064E3B] text-white border-r border-emerald-900/60 flex flex-col shrink-0 min-h-screen select-none',
-        isMobile ? 'w-full max-w-xs' : 'w-64 hidden lg:flex'
+        'bg-[#671010] text-white border-r border-[#8B1A1A]/60 flex flex-col shrink-0 min-h-screen select-none',
+        isMobile ? 'w-full max-w-xs' : 'w-[260px] hidden lg:flex'
       )}
     >
       {/* Brand Accent Top Bar */}
-      <div className="h-1 w-full bg-gradient-to-r from-[#D6A84F] via-[#0F766E] to-[#D6A84F]" />
+      <div className="h-1 w-full bg-gradient-to-r from-[#B7791F] via-[#D6A84F] to-[#B7791F]" />
 
       {/* Brand Header */}
-      <div className="p-4 border-b border-emerald-800/60 bg-[#064E3B] space-y-3">
+      <div className="p-4 border-b border-[#8B1A1A]/60 bg-[#671010] space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl overflow-hidden shadow-sm shrink-0 flex items-center justify-center border border-emerald-700/80 bg-white">
+            <div className="h-9 w-9 rounded-xl overflow-hidden shadow-sm shrink-0 flex items-center justify-center border border-[#B7791F]/50 bg-white">
               <img
                 src="/brand/finflow-logo.svg"
                 alt="FinFlow Official Logo"
@@ -91,10 +91,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
         </div>
 
         {/* Dynamic Client Company Profile Box */}
-        <div className="p-2.5 rounded-xl bg-emerald-900/50 border border-emerald-700/60">
+        <div className="p-2.5 rounded-xl bg-[#8B1A1A]/60 border border-[#B7791F]/30">
           <div className="flex items-center gap-1.5">
             <Building2 className="h-3.5 w-3.5 text-[#D6A84F] shrink-0" />
-            <span className="text-[11px] font-semibold text-emerald-200 block uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-amber-100/90 block uppercase tracking-wider">
               Operating Company
             </span>
           </div>
@@ -109,7 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
 
       {/* Nav List */}
       <nav className="flex-1 px-3 py-3 space-y-1 overflow-y-auto" aria-label="Main Navigation">
-        <div className="px-3 pb-1.5 text-[11px] font-bold text-emerald-300/80 uppercase tracking-wider">
+        <div className="px-3 pb-1.5 text-[11px] font-bold text-amber-200/70 uppercase tracking-wider">
           Main Navigation
         </div>
 
@@ -125,8 +125,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
                 clsx(
                   'flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-150 group min-h-[44px]',
                   isActive
-                    ? 'bg-[#0F766E] text-white shadow-sm font-semibold'
-                    : 'text-emerald-100/90 hover:bg-emerald-800/60 hover:text-white'
+                    ? 'bg-[#8B1A1A] text-white border border-[#B7791F]/50 shadow-sm font-semibold'
+                    : 'text-stone-200/90 hover:bg-[#8B1A1A]/50 hover:text-white'
                 )
               }
             >
@@ -135,7 +135,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
                   <item.icon
                     className={clsx(
                       'h-4.5 w-4.5 shrink-0 transition-colors stroke-[2]',
-                      isActive ? 'text-white' : 'text-emerald-200/80 group-hover:text-white'
+                      isActive ? 'text-[#D6A84F]' : 'text-stone-300/80 group-hover:text-white'
                     )}
                     aria-hidden="true"
                   />
@@ -148,12 +148,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
       </nav>
 
       {/* Product By MSR Solutions Footer & User Session */}
-      <div className="border-t border-emerald-800/60 bg-emerald-950/40 p-3 space-y-2">
+      <div className="border-t border-[#8B1A1A]/60 bg-[#520C0C]/60 p-3 space-y-2">
         <PWAInstallButton variant="full" />
 
         {user && (
-          <div className="flex items-center gap-2.5 p-2 rounded-xl bg-emerald-900/60 border border-emerald-700/60 shadow-sm">
-            <div className="h-8 w-8 rounded-lg bg-[#0F766E] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
+          <div className="flex items-center gap-2.5 p-2 rounded-xl bg-[#8B1A1A]/50 border border-[#B7791F]/30 shadow-sm">
+            <div className="h-8 w-8 rounded-lg bg-[#B7791F] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
               {user.fullName.slice(0, 2).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
@@ -164,7 +164,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
         )}
 
         <div className="text-center pt-0.5">
-          <p className="text-[11px] font-medium text-emerald-200/70">
+          <p className="text-[11px] font-medium text-stone-300/70">
             Product by <span className="text-white font-bold">MSR Solutions</span>
           </p>
         </div>

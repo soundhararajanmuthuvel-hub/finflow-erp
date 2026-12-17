@@ -146,7 +146,7 @@ export const Dashboard: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/clients')}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#064E3B] text-white px-3 py-3 text-xs font-semibold shadow-sm hover:bg-[#0F766E] transition-colors"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#8B1A1A] text-white px-3 py-3 text-xs font-semibold shadow-sm hover:bg-[#671010] transition-colors"
           >
             <Users className="h-5 w-5" />
             <span>Add Client</span>
@@ -154,41 +154,41 @@ export const Dashboard: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/deals/new')}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F7F8F5] border border-[#E5EAE6] text-[#17221E] px-3 py-3 text-xs font-semibold hover:bg-emerald-50 transition-colors"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#FAF7F2] border border-stone-200 text-[#1C1917] px-3 py-3 text-xs font-semibold hover:bg-amber-50/70 transition-colors"
           >
-            <PlusCircle className="h-5 w-5 text-[#064E3B]" />
+            <PlusCircle className="h-5 w-5 text-[#8B1A1A]" />
             <span>Create Finance Deal</span>
           </button>
           <button
             type="button"
             onClick={() => setRepaymentModalOpen(true)}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F7F8F5] border border-[#E5EAE6] text-[#17221E] px-3 py-3 text-xs font-semibold hover:bg-emerald-50 transition-colors"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#FAF7F2] border border-stone-200 text-[#1C1917] px-3 py-3 text-xs font-semibold hover:bg-amber-50/70 transition-colors"
           >
-            <Receipt className="h-5 w-5 text-[#064E3B]" />
+            <Receipt className="h-5 w-5 text-[#8B1A1A]" />
             <span>Receive Payment</span>
           </button>
           <button
             type="button"
             onClick={() => navigate('/investors')}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F7F8F5] border border-[#E5EAE6] text-[#17221E] px-3 py-3 text-xs font-semibold hover:bg-emerald-50 transition-colors"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#FAF7F2] border border-stone-200 text-[#1C1917] px-3 py-3 text-xs font-semibold hover:bg-amber-50/70 transition-colors"
           >
-            <TrendingUp className="h-5 w-5 text-[#064E3B]" />
+            <TrendingUp className="h-5 w-5 text-[#8B1A1A]" />
             <span>Add Investor</span>
           </button>
           <button
             type="button"
             onClick={() => navigate('/partners')}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F7F8F5] border border-[#E5EAE6] text-[#17221E] px-3 py-3 text-xs font-semibold hover:bg-emerald-50 transition-colors"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#FAF7F2] border border-stone-200 text-[#1C1917] px-3 py-3 text-xs font-semibold hover:bg-amber-50/70 transition-colors"
           >
-            <Landmark className="h-5 w-5 text-[#064E3B]" />
+            <Landmark className="h-5 w-5 text-[#8B1A1A]" />
             <span>Add Partner</span>
           </button>
           <button
             type="button"
             onClick={() => navigate('/reports')}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F7F8F5] border border-[#E5EAE6] text-[#17221E] px-3 py-3 text-xs font-semibold hover:bg-emerald-50 transition-colors"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#FAF7F2] border border-stone-200 text-[#1C1917] px-3 py-3 text-xs font-semibold hover:bg-amber-50/70 transition-colors"
           >
-            <FileSpreadsheet className="h-5 w-5 text-[#064E3B]" />
+            <FileSpreadsheet className="h-5 w-5 text-[#8B1A1A]" />
             <span>View Reports</span>
           </button>
         </div>

@@ -1,23 +1,8 @@
 import cron, { ScheduledTask } from 'node-cron';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import prisma from '../prisma/client.js';
 import { NotificationType } from '../types/enums.js';
 import { NotificationService } from './notificationService.js';
 import { roundMoney } from '../utils/decimal.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const DATA_DIR = path.resolve(__dirname, '../../data');
-const SCHEDULER_HISTORY_FILE = path.join(DATA_DIR, 'scheduler-history.json');
-const IDEMPOTENCY_FILE = path.join(DATA_DIR, 'reminder-idempotency.json');
-
-// Ensure data dir exists
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-}
 
 export interface SchedulerExecutionLog {
   id: string;
@@ -33,57 +18,76 @@ export class SchedulerService {
   private static cronTask: ScheduledTask | null = null;
   private static isRunning = false;
 
-  private static readIdempotencyMap(): Record<string, string> {
+  private static async recordIdempotencyKey(
+    key: string,
+    companyId = 'global',
+    scheduleId = 'unknown',
+    reminderType = 'REMINDER',
+    targetDate = new Date().toISOString().slice(0, 10)
+  ): Promise<void> {
     try {
-      if (!fs.existsSync(IDEMPOTENCY_FILE)) return {};
-      const content = fs.readFileSync(IDEMPOTENCY_FILE, 'utf-8');
-      return JSON.parse(content || '{}');
-    } catch {
-      return {};
-    }
-  }
-
-  private static recordIdempotencyKey(key: string) {
-    try {
-      const map = this.readIdempotencyMap();
-      map[key] = new Date().toISOString();
-      // Keep map size reasonable (prune keys older than 30 days)
-      const now = Date.now();
-      const pruned: Record<string, string> = {};
-      for (const [k, v] of Object.entries(map)) {
-        if (now - new Date(v).getTime() < 30 * 24 * 60 * 60 * 1000) {
-          pruned[k] = v;
-        }
-      }
-      fs.writeFileSync(IDEMPOTENCY_FILE, JSON.stringify(pruned, null, 2), 'utf-8');
+      await prisma.reminderIdempotency.upsert({
+        where: { idempotencyKey: key },
+        update: {},
+        create: {
+          idempotencyKey: key,
+          companyId,
+          scheduleId,
+          reminderType,
+          targetDate,
+        },
+      });
     } catch (err) {
       console.error('Failed to write reminder idempotency key:', err);
     }
   }
 
-  private static hasBeenSent(key: string): boolean {
-    const map = this.readIdempotencyMap();
-    return !!map[key];
+  private static async hasBeenSent(key: string): Promise<boolean> {
+    try {
+      const existing = await prisma.reminderIdempotency.findUnique({
+        where: { idempotencyKey: key },
+        select: { id: true },
+      });
+      return !!existing;
+    } catch {
+      return false;
+    }
   }
 
-  private static logExecution(log: SchedulerExecutionLog) {
+  private static async logExecution(log: SchedulerExecutionLog): Promise<void> {
     try {
-      let history: SchedulerExecutionLog[] = [];
-      if (fs.existsSync(SCHEDULER_HISTORY_FILE)) {
-        history = JSON.parse(fs.readFileSync(SCHEDULER_HISTORY_FILE, 'utf-8') || '[]');
-      }
-      history.unshift(log);
-      if (history.length > 50) history = history.slice(0, 50);
-      fs.writeFileSync(SCHEDULER_HISTORY_FILE, JSON.stringify(history, null, 2), 'utf-8');
+      await prisma.schedulerRun.create({
+        data: {
+          jobName: log.triggerType,
+          status: log.errors.length > 0 ? 'COMPLETED_WITH_ERRORS' : 'COMPLETED',
+          startedAt: new Date(log.timestamp),
+          completedAt: new Date(),
+          processedCount: log.remindersSent + log.overdueAlertsSent,
+          errorMessage: log.errors.length > 0 ? log.errors.join('; ') : null,
+        },
+      });
     } catch (err) {
       console.error('Failed to log scheduler execution:', err);
     }
   }
 
-  static getExecutionHistory(): SchedulerExecutionLog[] {
+  static async getExecutionHistory(): Promise<SchedulerExecutionLog[]> {
     try {
-      if (!fs.existsSync(SCHEDULER_HISTORY_FILE)) return [];
-      return JSON.parse(fs.readFileSync(SCHEDULER_HISTORY_FILE, 'utf-8') || '[]');
+      const runs = await prisma.schedulerRun.findMany({
+        orderBy: { startedAt: 'desc' },
+        take: 50,
+      });
+      return runs.map((r) => ({
+        id: r.id,
+        timestamp: r.startedAt.toISOString(),
+        triggerType: (r.jobName === 'MANUAL_TRIGGER' ? 'MANUAL_TRIGGER' : 'CRON_SCHEDULED') as
+          | 'CRON_SCHEDULED'
+          | 'MANUAL_TRIGGER',
+        companiesProcessed: 0,
+        remindersSent: r.processedCount,
+        overdueAlertsSent: 0,
+        errors: r.errorMessage ? [r.errorMessage] : [],
+      }));
     } catch {
       return [];
     }
@@ -155,7 +159,7 @@ export class SchedulerService {
 
           for (const sch of dueTomorrowSchedules) {
             const idempotencyKey = `REMINDER_DUE_TOMORROW_${sch.id}_${tomorrowStr}`;
-            if (!this.hasBeenSent(idempotencyKey)) {
+            if (!(await this.hasBeenSent(idempotencyKey))) {
               const balanceAmt = roundMoney(sch.balanceAmount).toNumber();
               const clientName = sch.deal.client?.fullName || 'Client';
 
@@ -169,7 +173,7 @@ export class SchedulerService {
                 '/repayments'
               );
 
-              this.recordIdempotencyKey(idempotencyKey);
+              await this.recordIdempotencyKey(idempotencyKey, company.id, sched.id, 'DUE_TOMORROW', tomorrowStr);
               remindersSent++;
             }
           }
@@ -195,7 +199,7 @@ export class SchedulerService {
 
           for (const sch of overdueSchedules) {
             const idempotencyKey = `ALERT_OVERDUE_${sch.id}_${todayStr}`;
-            if (!this.hasBeenSent(idempotencyKey)) {
+            if (!(await this.hasBeenSent(idempotencyKey))) {
               const balanceAmt = roundMoney(sch.balanceAmount).toNumber();
               const daysOverdue = Math.max(
                 1,
@@ -213,7 +217,7 @@ export class SchedulerService {
                 '/repayments'
               );
 
-              this.recordIdempotencyKey(idempotencyKey);
+              await this.recordIdempotencyKey(idempotencyKey, company.id, sched.id, 'DUE_TOMORROW', tomorrowStr);
               overdueAlertsSent++;
             }
           }
@@ -237,7 +241,7 @@ export class SchedulerService {
       errors,
     };
 
-    this.logExecution(log);
+    await this.logExecution(log);
     console.log(
       `[SchedulerService] Scan completed (${triggerType}): ${companiesProcessed} companies, ${remindersSent} due reminders, ${overdueAlertsSent} overdue alerts.`
     );

@@ -50,8 +50,8 @@ export class PartnerController {
     try {
       const companyId = req.user!.companyId;
       const id = req.params.id as string;
-      await PartnerService.deletePartner(companyId, id);
-      sendSuccess(res, { id }, 'Partner deleted successfully');
+      const result = await PartnerService.deletePartner(companyId, id, req.user?.userId);
+      sendSuccess(res, { id, archived: result.archived }, result.message);
     } catch (error: any) {
       sendError(res, error.message);
     }

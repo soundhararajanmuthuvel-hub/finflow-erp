@@ -9,30 +9,41 @@ import { errorHandler } from './middleware/error.js';
 
 const app = express();
 
+export function isOriginAllowed(
+  origin: string | undefined,
+  options: { nodeEnv: string; corsOrigins: string[]; corsPreviewOrigins: string[] } = config
+): boolean {
+  // Allow requests with no origin (like mobile apps, curl, health checks)
+  if (!origin) return true;
+
+  // Exact match in configured production or explicitly approved preview origins
+  if (options.corsOrigins.includes(origin) || options.corsPreviewOrigins.includes(origin)) {
+    return true;
+  }
+
+  // Allow localhost in development only (strict hostname check)
+  if (options.nodeEnv === 'development') {
+    try {
+      const parsed = new URL(origin);
+      if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') {
+        return true;
+      }
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}
+
 // Security Middleware
 app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, health checks)
-      if (!origin) return callback(null, true);
-
-      // Exact match in configured origins
-      if (config.corsOrigins.includes(origin)) {
+      if (isOriginAllowed(origin)) {
         return callback(null, true);
       }
-
-      // Allow localhost in development only
-      if (config.nodeEnv === 'development' && (origin.includes('localhost') || origin.includes('127.0.0.1'))) {
-        return callback(null, true);
-      }
-
-      // Allow Vercel preview/production domains if configured with vercel.app
-      if (config.corsOrigins.some((allowed) => allowed.includes('vercel.app')) && origin.endsWith('.vercel.app')) {
-        return callback(null, true);
-      }
-
-      // Reject unknown origins
       return callback(new Error('Not allowed by CORS'));
     },
     credentials: true,

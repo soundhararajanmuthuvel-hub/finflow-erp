@@ -502,3 +502,58 @@ model AuditLog {
   @@index([entity, entityId])
   @@index([createdAt])
 }
+
+model PushSubscription {
+  id        String   @id @default(uuid())
+  companyId String
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([companyId, userId])
+  @@index([companyId])
+}
+
+model NotificationPreference {
+  id                 String   @id @default(uuid())
+  companyId          String
+  userId             String
+  webPushEnabled     Boolean  @default(true)
+  repaymentsDue      Boolean  @default(true)
+  repaymentsOverdue  Boolean  @default(true)
+  partnerProfitShare Boolean  @default(true)
+  systemAlerts       Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([companyId, userId])
+  @@index([companyId])
+}
+
+model ReminderIdempotency {
+  id             String   @id @default(uuid())
+  idempotencyKey String   @unique
+  companyId      String
+  scheduleId     String
+  reminderType   String
+  targetDate     String
+  createdAt      DateTime @default(now())
+
+  @@index([companyId, targetDate])
+}
+
+model SchedulerRun {
+  id             String    @id @default(uuid())
+  jobName        String
+  status         String
+  startedAt      DateTime  @default(now())
+  completedAt    DateTime?
+  processedCount Int       @default(0)
+  errorMessage   String?
+
+  @@index([jobName, startedAt])
+}

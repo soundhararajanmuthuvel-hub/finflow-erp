@@ -40,7 +40,7 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = false }) => {
   const { user } = useAuth();
-  const { company } = useCompanyProfile();
+  const { company, isLoading } = useCompanyProfile();
 
   return (
     <aside
@@ -100,9 +100,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
           </div>
           <p
             className="text-xs sm:text-sm font-bold text-slate-900 mt-0.5 leading-snug break-words"
-            title={company?.name || 'Sri Lakshmi Finance'}
+            title={company?.name || (isLoading ? 'Loading company...' : 'Company Not Configured')}
           >
-            {company?.name || 'Sri Lakshmi Finance'}
+            {company?.name || (isLoading ? 'Loading company...' : 'Company Not Configured')}
           </p>
         </div>
       </div>

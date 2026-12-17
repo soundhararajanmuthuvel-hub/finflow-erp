@@ -120,17 +120,70 @@ export class PartnerService {
     });
   }
 
-  static async deletePartner(companyId: string, id: string) {
+  static async deletePartner(companyId: string, id: string, userId?: string) {
     const existing = await prisma.partner.findFirst({
       where: { id, companyId },
-      include: { fundings: true, partnerReturns: true },
+      include: {
+        _count: {
+          select: { fundings: true, partnerReturns: true },
+        },
+      },
     });
     if (!existing) throw new Error('Partner not found');
 
+    const hasFinancialHistory =
+      existing._count.fundings > 0 ||
+      existing._count.partnerReturns > 0 ||
+      new Prisma.Decimal(existing.capitalContribution).gt(0);
+
     return prisma.$transaction(async (tx) => {
-      await tx.partnerReturn.deleteMany({ where: { partnerId: id } });
-      await tx.dealFunding.deleteMany({ where: { partnerId: id } });
-      return tx.partner.delete({ where: { id } });
+      if (hasFinancialHistory) {
+        const archivedPartner = await tx.partner.update({
+          where: { id },
+          data: { status: 'INACTIVE' },
+        });
+
+        await tx.auditLog.create({
+          data: {
+            companyId,
+            userId: userId || null,
+            action: 'ARCHIVE',
+            entity: 'Partner',
+            entityId: id,
+            oldValues: JSON.stringify({ status: existing.status }),
+            newValues: JSON.stringify({ status: 'INACTIVE', reason: 'Financial history preserved' }),
+          },
+        });
+
+        return {
+          partner: archivedPartner,
+          archived: true,
+          message: 'Partner has financial history and was archived (INACTIVE) to preserve ledger and report integrity.',
+        };
+      }
+
+      const deletedPartner = await tx.partner.delete({ where: { id } });
+
+      await tx.auditLog.create({
+        data: {
+          companyId,
+          userId: userId || null,
+          action: 'DELETE',
+          entity: 'Partner',
+          entityId: id,
+          oldValues: JSON.stringify({
+            partnerCode: existing.partnerCode,
+            name: existing.name,
+            status: existing.status,
+          }),
+        },
+      });
+
+      return {
+        partner: deletedPartner,
+        archived: false,
+        message: 'Partner deleted successfully.',
+      };
     });
   }
 }

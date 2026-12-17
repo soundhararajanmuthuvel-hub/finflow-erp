@@ -63,7 +63,7 @@ export const Login: React.FC = () => {
           {/* Dynamic Client Company Name */}
           <div className="mt-3.5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-700 font-semibold shadow-xs">
             <Building2 className="h-3.5 w-3.5 text-[#8B1A1A] shrink-0" />
-            <span>{company?.name || 'Sri Lakshmi Finance'}</span>
+            <span>{company?.name || 'Private Finance Management'}</span>
           </div>
         </div>
 

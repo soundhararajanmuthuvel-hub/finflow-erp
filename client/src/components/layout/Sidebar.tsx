@@ -21,16 +21,16 @@ import { formatRole } from '../../utils/formatters';
 import { PWAInstallButton } from '../common/PWAInstallButton';
 
 export const navigationItems = [
-  { name: 'Dashboard', href: '/', icon: LayoutDashboard, section: 'Core' },
-  { name: 'Clients', href: '/clients', icon: Users, section: 'Directory' },
-  { name: 'Finance Deals', href: '/deals', icon: Briefcase, section: 'Finance' },
-  { name: 'Investors', href: '/investors', icon: TrendingUp, section: 'Directory' },
-  { name: 'Partners', href: '/partners', icon: Landmark, section: 'Directory' },
-  { name: 'Repayments', href: '/repayments', icon: Receipt, section: 'Finance' },
-  { name: 'Ledger Journal', href: '/ledger', icon: BookOpen, section: 'Finance' },
-  { name: 'Financial Reports', href: '/reports', icon: FileSpreadsheet, section: 'Reports' },
-  { name: 'Audit Logs', href: '/audit-logs', icon: History, roles: ['SUPER_ADMIN', 'ADMIN'], section: 'System' },
-  { name: 'Settings', href: '/settings', icon: Settings, section: 'System' },
+  { name: 'Dashboard', href: '/', icon: LayoutDashboard, section: 'Overview' },
+  { name: 'Clients', href: '/clients', icon: Users, section: 'Business' },
+  { name: 'Finance Deals', href: '/deals', icon: Briefcase, section: 'Business' },
+  { name: 'Repayments', href: '/repayments', icon: Receipt, section: 'Business' },
+  { name: 'Partners', href: '/partners', icon: Landmark, section: 'Business' },
+  { name: 'Investors', href: '/investors', icon: TrendingUp, section: 'Business' },
+  { name: 'Ledger Journal', href: '/ledger', icon: BookOpen, section: 'Accounts' },
+  { name: 'Financial Reports', href: '/reports', icon: FileSpreadsheet, section: 'Accounts' },
+  { name: 'Audit Logs', href: '/audit-logs', icon: History, roles: ['SUPER_ADMIN', 'ADMIN'], section: 'Administration' },
+  { name: 'Settings', href: '/settings', icon: Settings, section: 'Administration' },
 ];
 
 interface SidebarProps {

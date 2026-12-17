@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { isOriginAllowed } from '../src/index.js';
+import { isOriginAllowed } from '../src/utils/cors.js';
 
 console.log('====================================================');
 console.log('FINFLOW — SECURITY & INTEGRITY REGRESSION TEST SUITE');

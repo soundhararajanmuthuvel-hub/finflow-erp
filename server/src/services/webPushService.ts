@@ -2,14 +2,13 @@ import webpush from 'web-push';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import prisma from '../prisma/client.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Data directory for persistent subscription & preference storage
+// Data directory for local VAPID fallback in development
 const DATA_DIR = path.resolve(__dirname, '../../data');
-const SUBSCRIPTIONS_FILE = path.join(DATA_DIR, 'push-subscriptions.json');
-const PREFERENCES_FILE = path.join(DATA_DIR, 'notification-preferences.json');
 
 // Ensure data directory exists
 if (!fs.existsSync(DATA_DIR)) {
@@ -111,113 +110,106 @@ export class WebPushService {
     return this.vapidKeys.publicKey;
   }
 
-  // --- Subscriptions Storage ---
-  private static readSubscriptions(): StoredSubscription[] {
-    try {
-      if (!fs.existsSync(SUBSCRIPTIONS_FILE)) return [];
-      const content = fs.readFileSync(SUBSCRIPTIONS_FILE, 'utf-8');
-      return JSON.parse(content || '[]');
-    } catch {
-      return [];
-    }
+  // --- Subscriptions Storage (PostgreSQL via Prisma) ---
+  private static mapDbSubscription(row: {
+    id: string;
+    companyId: string;
+    userId: string;
+    endpoint: string;
+    p256dh: string;
+    auth: string;
+    userAgent: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }): StoredSubscription {
+    return {
+      id: row.id,
+      companyId: row.companyId,
+      userId: row.userId,
+      endpoint: row.endpoint,
+      keys: { p256dh: row.p256dh, auth: row.auth },
+      userAgent: row.userAgent ?? undefined,
+      deviceType: 'Desktop',
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+      failedAttempts: 0,
+    };
   }
 
-  private static writeSubscriptions(subs: StoredSubscription[]) {
-    try {
-      fs.writeFileSync(SUBSCRIPTIONS_FILE, JSON.stringify(subs, null, 2), 'utf-8');
-    } catch (err) {
-      console.error('Failed to write push subscriptions:', err);
-    }
-  }
-
-  static registerSubscription(
+  static async registerSubscription(
     companyId: string,
     userId: string,
     subData: { endpoint: string; keys: PushSubscriptionKeys; userAgent?: string; deviceType?: string }
-  ): StoredSubscription {
+  ): Promise<StoredSubscription> {
     this.initialize();
-    const subs = this.readSubscriptions();
-    const now = new Date().toISOString();
-
-    const existingIdx = subs.findIndex((s) => s.endpoint === subData.endpoint);
-    if (existingIdx >= 0) {
-      subs[existingIdx] = {
-        ...subs[existingIdx],
+    const record = await prisma.pushSubscription.upsert({
+      where: { endpoint: subData.endpoint },
+      update: {
         companyId,
         userId,
-        keys: subData.keys,
-        userAgent: subData.userAgent || subs[existingIdx].userAgent,
-        deviceType: subData.deviceType || subs[existingIdx].deviceType,
-        updatedAt: now,
-        failedAttempts: 0,
+        p256dh: subData.keys.p256dh,
+        auth: subData.keys.auth,
+        userAgent: subData.userAgent ?? null,
+      },
+      create: {
+        companyId,
+        userId,
+        endpoint: subData.endpoint,
+        p256dh: subData.keys.p256dh,
+        auth: subData.keys.auth,
+        userAgent: subData.userAgent ?? null,
+      },
+    });
+    return this.mapDbSubscription(record);
+  }
+
+  static async removeSubscription(companyId: string, userId: string, endpoint: string): Promise<boolean> {
+    const res = await prisma.pushSubscription.deleteMany({
+      where: { companyId, userId, endpoint },
+    });
+    return res.count > 0;
+  }
+
+  static async getSubscriptionsForUser(companyId: string, userId: string): Promise<StoredSubscription[]> {
+    const rows = await prisma.pushSubscription.findMany({
+      where: { companyId, userId },
+      orderBy: { createdAt: 'desc' },
+    });
+    return rows.map((r) => this.mapDbSubscription(r));
+  }
+
+  static async getSubscriptionsForCompany(companyId: string): Promise<StoredSubscription[]> {
+    const rows = await prisma.pushSubscription.findMany({
+      where: { companyId },
+      orderBy: { createdAt: 'desc' },
+    });
+    return rows.map((r) => this.mapDbSubscription(r));
+  }
+
+  // --- Notification Preferences (PostgreSQL via Prisma) ---
+  static async getUserPreferences(companyId: string, userId: string): Promise<NotificationPreferences> {
+    const row = await prisma.notificationPreference.findUnique({
+      where: { companyId_userId: { companyId, userId } },
+    });
+
+    if (row) {
+      return {
+        userId: row.userId,
+        companyId: row.companyId,
+        repaymentsDue: row.repaymentsDue,
+        repaymentsOverdue: row.repaymentsOverdue,
+        paymentReceived: true,
+        investorReturns: true,
+        partnerProfits: row.partnerProfitShare,
+        dealsCreated: true,
+        financialApprovals: true,
+        systemAlerts: row.systemAlerts,
+        webPushEnabled: row.webPushEnabled,
+        updatedAt: row.updatedAt.toISOString(),
       };
-      this.writeSubscriptions(subs);
-      return subs[existingIdx];
     }
 
-    const newSub: StoredSubscription = {
-      id: `sub_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      companyId,
-      userId,
-      endpoint: subData.endpoint,
-      keys: subData.keys,
-      userAgent: subData.userAgent,
-      deviceType: subData.deviceType || 'Desktop',
-      createdAt: now,
-      updatedAt: now,
-      failedAttempts: 0,
-    };
-
-    subs.push(newSub);
-    this.writeSubscriptions(subs);
-    return newSub;
-  }
-
-  static removeSubscription(companyId: string, userId: string, endpoint: string): boolean {
-    const subs = this.readSubscriptions();
-    const filtered = subs.filter((s) => s.endpoint !== endpoint || s.companyId !== companyId);
-    const removed = filtered.length !== subs.length;
-    if (removed) {
-      this.writeSubscriptions(filtered);
-    }
-    return removed;
-  }
-
-  static getSubscriptionsForUser(companyId: string, userId: string): StoredSubscription[] {
-    const subs = this.readSubscriptions();
-    return subs.filter((s) => s.companyId === companyId && s.userId === userId);
-  }
-
-  static getSubscriptionsForCompany(companyId: string): StoredSubscription[] {
-    const subs = this.readSubscriptions();
-    return subs.filter((s) => s.companyId === companyId);
-  }
-
-  // --- Notification Preferences ---
-  private static readPreferences(): Record<string, NotificationPreferences> {
-    try {
-      if (!fs.existsSync(PREFERENCES_FILE)) return {};
-      const content = fs.readFileSync(PREFERENCES_FILE, 'utf-8');
-      return JSON.parse(content || '{}');
-    } catch {
-      return {};
-    }
-  }
-
-  private static writePreferences(prefs: Record<string, NotificationPreferences>) {
-    try {
-      fs.writeFileSync(PREFERENCES_FILE, JSON.stringify(prefs, null, 2), 'utf-8');
-    } catch (err) {
-      console.error('Failed to write notification preferences:', err);
-    }
-  }
-
-  static getUserPreferences(companyId: string, userId: string): NotificationPreferences {
-    const all = this.readPreferences();
-    const key = `${companyId}_${userId}`;
-    if (all[key]) return all[key];
-
-    const defaultPrefs: NotificationPreferences = {
+    return {
       userId,
       companyId,
       repaymentsDue: true,
@@ -231,29 +223,53 @@ export class WebPushService {
       webPushEnabled: true,
       updatedAt: new Date().toISOString(),
     };
-    return defaultPrefs;
   }
 
-  static updateUserPreferences(
+  static async updateUserPreferences(
     companyId: string,
     userId: string,
     partial: Partial<NotificationPreferences>
-  ): NotificationPreferences {
-    const all = this.readPreferences();
-    const key = `${companyId}_${userId}`;
-    const current = this.getUserPreferences(companyId, userId);
+  ): Promise<NotificationPreferences> {
+    const current = await this.getUserPreferences(companyId, userId);
 
-    const updated: NotificationPreferences = {
+    const nextWebPushEnabled = partial.webPushEnabled ?? current.webPushEnabled;
+    const nextRepaymentsDue = partial.repaymentsDue ?? current.repaymentsDue;
+    const nextRepaymentsOverdue = partial.repaymentsOverdue ?? current.repaymentsOverdue;
+    const nextPartnerProfits = partial.partnerProfits ?? current.partnerProfits;
+    const nextSystemAlerts = partial.systemAlerts ?? current.systemAlerts;
+
+    const row = await prisma.notificationPreference.upsert({
+      where: { companyId_userId: { companyId, userId } },
+      update: {
+        webPushEnabled: nextWebPushEnabled,
+        repaymentsDue: nextRepaymentsDue,
+        repaymentsOverdue: nextRepaymentsOverdue,
+        partnerProfitShare: nextPartnerProfits,
+        systemAlerts: nextSystemAlerts,
+      },
+      create: {
+        companyId,
+        userId,
+        webPushEnabled: nextWebPushEnabled,
+        repaymentsDue: nextRepaymentsDue,
+        repaymentsOverdue: nextRepaymentsOverdue,
+        partnerProfitShare: nextPartnerProfits,
+        systemAlerts: nextSystemAlerts,
+      },
+    });
+
+    return {
       ...current,
       ...partial,
-      userId,
-      companyId,
-      updatedAt: new Date().toISOString(),
+      userId: row.userId,
+      companyId: row.companyId,
+      webPushEnabled: row.webPushEnabled,
+      repaymentsDue: row.repaymentsDue,
+      repaymentsOverdue: row.repaymentsOverdue,
+      partnerProfits: row.partnerProfitShare,
+      systemAlerts: row.systemAlerts,
+      updatedAt: row.updatedAt.toISOString(),
     };
-
-    all[key] = updated;
-    this.writePreferences(all);
-    return updated;
   }
 
   // --- Push Delivery Engine ---
@@ -300,11 +316,11 @@ export class WebPushService {
     }
   }
 
-  private static pruneDeadSubscription(endpoint: string) {
-    const subs = this.readSubscriptions();
-    const filtered = subs.filter((s) => s.endpoint !== endpoint);
-    if (filtered.length !== subs.length) {
-      this.writeSubscriptions(filtered);
+  private static async pruneDeadSubscription(endpoint: string) {
+    try {
+      await prisma.pushSubscription.deleteMany({ where: { endpoint } });
+    } catch (err) {
+      console.error('Failed to prune dead push subscription:', err);
     }
   }
 
@@ -314,7 +330,7 @@ export class WebPushService {
     payload: PushPayload,
     categoryKey?: keyof Omit<NotificationPreferences, 'userId' | 'companyId' | 'webPushEnabled' | 'updatedAt'>
   ): Promise<{ attempted: number; successful: number; failed: number }> {
-    const prefs = this.getUserPreferences(companyId, userId);
+    const prefs = await this.getUserPreferences(companyId, userId);
     if (!prefs.webPushEnabled) {
       return { attempted: 0, successful: 0, failed: 0 };
     }
@@ -323,7 +339,7 @@ export class WebPushService {
       return { attempted: 0, successful: 0, failed: 0 };
     }
 
-    const subs = this.getSubscriptionsForUser(companyId, userId);
+    const subs = await this.getSubscriptionsForUser(companyId, userId);
     let successful = 0;
     let failed = 0;
 
@@ -341,7 +357,7 @@ export class WebPushService {
     payload: PushPayload,
     categoryKey?: keyof Omit<NotificationPreferences, 'userId' | 'companyId' | 'webPushEnabled' | 'updatedAt'>
   ): Promise<{ attempted: number; successful: number; failed: number }> {
-    const subs = this.getSubscriptionsForCompany(companyId);
+    const subs = await this.getSubscriptionsForCompany(companyId);
     let attempted = 0;
     let successful = 0;
     let failed = 0;
@@ -350,7 +366,7 @@ export class WebPushService {
     const userIds = [...new Set(subs.map((s) => s.userId))];
 
     for (const uid of userIds) {
-      const prefs = this.getUserPreferences(companyId, uid);
+      const prefs = await this.getUserPreferences(companyId, uid);
       if (!prefs.webPushEnabled) continue;
       if (categoryKey && prefs[categoryKey] === false) continue;
 
@@ -367,7 +383,7 @@ export class WebPushService {
   }
 
   static async sendTestPush(companyId: string, userId: string): Promise<{ success: boolean; subscriptionsCount: number }> {
-    const subs = this.getSubscriptionsForUser(companyId, userId);
+    const subs = await this.getSubscriptionsForUser(companyId, userId);
     if (subs.length === 0) {
       return { success: false, subscriptionsCount: 0 };
     }

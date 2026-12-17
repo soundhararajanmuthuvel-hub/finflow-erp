@@ -1,5 +1,63 @@
 import { WebPushService, StoredSubscription } from '../src/services/webPushService.js';
 import { SchedulerService } from '../src/services/schedulerService.js';
+import prisma from '../src/prisma/client.js';
+
+// In-memory Prisma mock for offline unit testing
+const mockSubs: any[] = [];
+const mockPrefs: any[] = [];
+
+(prisma as any).pushSubscription = {
+  upsert: async ({ where, update, create }: any) => {
+    const idx = mockSubs.findIndex((s) => s.endpoint === where.endpoint);
+    const now = new Date();
+    if (idx >= 0) {
+      mockSubs[idx] = { ...mockSubs[idx], ...update, updatedAt: now };
+      return mockSubs[idx];
+    }
+    const row = { id: `sub_${mockSubs.length + 1}`, ...create, createdAt: now, updatedAt: now };
+    mockSubs.push(row);
+    return row;
+  },
+  deleteMany: async ({ where }: any) => {
+    const before = mockSubs.length;
+    for (let i = mockSubs.length - 1; i >= 0; i--) {
+      if (
+        mockSubs[i].companyId === where.companyId &&
+        mockSubs[i].userId === where.userId &&
+        mockSubs[i].endpoint === where.endpoint
+      ) {
+        mockSubs.splice(i, 1);
+      }
+    }
+    return { count: before - mockSubs.length };
+  },
+  findMany: async ({ where }: any) => {
+    return mockSubs.filter((s) => {
+      if (where.companyId && s.companyId !== where.companyId) return false;
+      if (where.userId && s.userId !== where.userId) return false;
+      return true;
+    });
+  },
+};
+
+(prisma as any).notificationPreference = {
+  findUnique: async ({ where }: any) => {
+    const { companyId, userId } = where.companyId_userId;
+    return mockPrefs.find((p) => p.companyId === companyId && p.userId === userId) || null;
+  },
+  upsert: async ({ where, update, create }: any) => {
+    const { companyId, userId } = where.companyId_userId;
+    const idx = mockPrefs.findIndex((p) => p.companyId === companyId && p.userId === userId);
+    const now = new Date();
+    if (idx >= 0) {
+      mockPrefs[idx] = { ...mockPrefs[idx], ...update, updatedAt: now };
+      return mockPrefs[idx];
+    }
+    const row = { id: `pref_${mockPrefs.length + 1}`, ...create, createdAt: now, updatedAt: now };
+    mockPrefs.push(row);
+    return row;
+  },
+};
 
 let passed = 0;
 let failed = 0;
@@ -44,28 +102,28 @@ console.log('Test 1: VAPID Key Generation & Standards Compliance');
 // Test 2: Multi-Tenant & User Subscription Isolation
 // -------------------------------------------------------------------------------------------------
 console.log('\nTest 2: Device Subscription Management & Multi-Tenant Isolation');
-{
+async function runAsyncPushTests() {
   const compA = 'company-test-A';
   const compB = 'company-test-B';
   const user1 = 'user-1';
   const user2 = 'user-2';
 
-  const sub1 = WebPushService.registerSubscription(compA, user1, {
+  const sub1 = await WebPushService.registerSubscription(compA, user1, {
     endpoint: 'https://fcm.googleapis.com/fcm/send/test-endpoint-user-1',
     keys: { p256dh: 'test-p256dh-key-1', auth: 'test-auth-secret-1' },
     userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0',
     deviceType: 'Desktop',
   });
 
-  const sub2 = WebPushService.registerSubscription(compB, user2, {
+  const sub2 = await WebPushService.registerSubscription(compB, user2, {
     endpoint: 'https://fcm.googleapis.com/fcm/send/test-endpoint-user-2',
     keys: { p256dh: 'test-p256dh-key-2', auth: 'test-auth-secret-2' },
     userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/120.0',
     deviceType: 'Mobile',
   });
 
-  const subsForUser1 = WebPushService.getSubscriptionsForUser(compA, user1);
-  const subsForUser2 = WebPushService.getSubscriptionsForUser(compB, user2);
+  const subsForUser1 = await WebPushService.getSubscriptionsForUser(compA, user1);
+  const subsForUser2 = await WebPushService.getSubscriptionsForUser(compB, user2);
 
   assert(subsForUser1.some((s) => s.endpoint === sub1.endpoint), 'User 1 subscription successfully registered in Company A');
   assert(!subsForUser1.some((s) => s.endpoint === sub2.endpoint), 'Company B / User 2 subscription completely isolated from User 1');
@@ -73,27 +131,25 @@ console.log('\nTest 2: Device Subscription Management & Multi-Tenant Isolation')
   assert(!subsForUser2.some((s) => s.endpoint === sub1.endpoint), 'Company A / User 1 subscription completely isolated from User 2');
 
   // Clean up
-  WebPushService.removeSubscription(compA, user1, sub1.endpoint);
-  WebPushService.removeSubscription(compB, user2, sub2.endpoint);
-  assertEqual(WebPushService.getSubscriptionsForUser(compA, user1).length, 0, 'Subscription successfully removed on unsubscribe');
-}
+  await WebPushService.removeSubscription(compA, user1, sub1.endpoint);
+  await WebPushService.removeSubscription(compB, user2, sub2.endpoint);
+  assertEqual((await WebPushService.getSubscriptionsForUser(compA, user1)).length, 0, 'Subscription successfully removed on unsubscribe');
 
-// -------------------------------------------------------------------------------------------------
-// Test 3: Notification Category Preferences Persistence
-// -------------------------------------------------------------------------------------------------
-console.log('\nTest 3: Notification Category Preferences & Opt-Out Rules');
-{
+  // -------------------------------------------------------------------------------------------------
+  // Test 3: Notification Category Preferences Persistence
+  // -------------------------------------------------------------------------------------------------
+  console.log('\nTest 3: Notification Category Preferences & Opt-Out Rules');
   const compId = 'company-test-prefs';
   const userId = 'user-test-prefs';
 
   // Default preferences should enable all standard categories
-  const initialPrefs = WebPushService.getUserPreferences(compId, userId);
+  const initialPrefs = await WebPushService.getUserPreferences(compId, userId);
   assert(initialPrefs.repaymentsDue === true, 'Repayments due is enabled by default');
   assert(initialPrefs.repaymentsOverdue === true, 'Repayments overdue is enabled by default');
   assert(initialPrefs.webPushEnabled === true, 'Web push is enabled by default');
 
   // Update preferences to opt out of partner profits and system alerts
-  const updatedPrefs = WebPushService.updateUserPreferences(compId, userId, {
+  const updatedPrefs = await WebPushService.updateUserPreferences(compId, userId, {
     partnerProfits: false,
     systemAlerts: false,
   });
@@ -102,6 +158,8 @@ console.log('\nTest 3: Notification Category Preferences & Opt-Out Rules');
   assertEqual(updatedPrefs.systemAlerts, false, 'System alerts preference opted out');
   assertEqual(updatedPrefs.repaymentsDue, true, 'Other categories remain active');
 }
+
+await runAsyncPushTests();
 
 // -------------------------------------------------------------------------------------------------
 // Test 4: Financial Privacy & Lock-Screen Payload Sanitization

@@ -91,15 +91,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
         </div>
 
         {/* Dynamic Client Company Profile Box */}
-        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+        <div className="p-2.5 rounded-xl bg-emerald-900/50 border border-emerald-700/60">
           <div className="flex items-center gap-1.5">
-            <Building2 className="h-3.5 w-3.5 text-[#8B1A1A] shrink-0" />
-            <span className="text-[11px] font-semibold text-slate-500 block uppercase tracking-wider">
+            <Building2 className="h-3.5 w-3.5 text-[#D6A84F] shrink-0" />
+            <span className="text-[11px] font-semibold text-emerald-200 block uppercase tracking-wider">
               Operating Company
             </span>
           </div>
           <p
-            className="text-xs sm:text-sm font-bold text-slate-900 mt-0.5 leading-snug break-words"
+            className="text-xs sm:text-sm font-bold text-white mt-0.5 leading-snug break-words"
             title={company?.name || (isLoading ? 'Loading company...' : 'Company Not Configured')}
           >
             {company?.name || (isLoading ? 'Loading company...' : 'Company Not Configured')}
@@ -109,7 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
 
       {/* Nav List */}
       <nav className="flex-1 px-3 py-3 space-y-1 overflow-y-auto" aria-label="Main Navigation">
-        <div className="px-3 pb-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+        <div className="px-3 pb-1.5 text-[11px] font-bold text-emerald-300/80 uppercase tracking-wider">
           Main Navigation
         </div>
 
@@ -125,8 +125,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
                 clsx(
                   'flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-150 group min-h-[44px]',
                   isActive
-                    ? 'bg-[#8B1A1A] text-white shadow-sm font-semibold'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-[#0F766E] text-white shadow-sm font-semibold'
+                    : 'text-emerald-100/90 hover:bg-emerald-800/60 hover:text-white'
                 )
               }
             >
@@ -135,7 +135,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
                   <item.icon
                     className={clsx(
                       'h-4.5 w-4.5 shrink-0 transition-colors stroke-[2]',
-                      isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-600'
+                      isActive ? 'text-white' : 'text-emerald-200/80 group-hover:text-white'
                     )}
                     aria-hidden="true"
                   />
@@ -148,24 +148,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
       </nav>
 
       {/* Product By MSR Solutions Footer & User Session */}
-      <div className="border-t border-slate-100 bg-slate-50/50 p-3 space-y-2">
+      <div className="border-t border-emerald-800/60 bg-emerald-950/40 p-3 space-y-2">
         <PWAInstallButton variant="full" />
 
         {user && (
-          <div className="flex items-center gap-2.5 p-2 rounded-xl bg-white border border-slate-200/80 shadow-sm">
-            <div className="h-8 w-8 rounded-lg bg-[#8B1A1A] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
+          <div className="flex items-center gap-2.5 p-2 rounded-xl bg-emerald-900/60 border border-emerald-700/60 shadow-sm">
+            <div className="h-8 w-8 rounded-lg bg-[#0F766E] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
               {user.fullName.slice(0, 2).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs sm:text-sm font-bold text-slate-900 leading-tight truncate">{user.fullName}</p>
-              <p className="text-[11px] text-[#8B1A1A] font-semibold leading-tight">{formatRole(user.role)}</p>
+              <p className="text-xs sm:text-sm font-bold text-white leading-tight truncate">{user.fullName}</p>
+              <p className="text-[11px] text-[#D6A84F] font-semibold leading-tight">{formatRole(user.role)}</p>
             </div>
           </div>
         )}
 
         <div className="text-center pt-0.5">
-          <p className="text-[11px] font-medium text-slate-400">
-            Product by <span className="text-slate-700 font-bold">MSR Solutions</span>
+          <p className="text-[11px] font-medium text-emerald-200/70">
+            Product by <span className="text-white font-bold">MSR Solutions</span>
           </p>
         </div>
       </div>

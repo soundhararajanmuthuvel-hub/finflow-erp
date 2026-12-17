@@ -45,18 +45,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
   return (
     <aside
       className={clsx(
-        'bg-white border-r border-slate-200/80 flex flex-col shrink-0 min-h-screen select-none',
+        'bg-[#064E3B] text-white border-r border-emerald-900/60 flex flex-col shrink-0 min-h-screen select-none',
         isMobile ? 'w-full max-w-xs' : 'w-64 hidden lg:flex'
       )}
     >
       {/* Brand Accent Top Bar */}
-      <div className="h-1 w-full bg-gradient-to-r from-[#8B1A1A] via-[#8B1A1A] to-[#EA580C]" />
+      <div className="h-1 w-full bg-gradient-to-r from-[#D6A84F] via-[#0F766E] to-[#D6A84F]" />
 
       {/* Brand Header */}
-      <div className="p-4 border-b border-slate-100 bg-white space-y-3">
+      <div className="p-4 border-b border-emerald-800/60 bg-[#064E3B] space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl overflow-hidden shadow-sm shrink-0 flex items-center justify-center border border-slate-200/80 bg-transparent">
+            <div className="h-9 w-9 rounded-xl overflow-hidden shadow-sm shrink-0 flex items-center justify-center border border-emerald-700/80 bg-white">
               <img
                 src="/brand/finflow-logo.svg"
                 alt="FinFlow Official Logo"
@@ -70,10 +70,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile, isMobile = fals
               />
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="font-bold text-slate-900 text-lg tracking-tight leading-tight">
+              <h1 className="font-bold text-white text-lg tracking-tight leading-tight">
                 FinFlow
               </h1>
-              <p className="text-xs font-semibold text-[#8B1A1A] leading-tight">
+              <p className="text-xs font-semibold text-[#D6A84F] leading-tight">
                 Private Finance Management
               </p>
             </div>

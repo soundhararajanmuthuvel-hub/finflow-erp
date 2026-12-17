@@ -14,6 +14,9 @@ import {
   CheckCircle2,
   ArrowRight,
   Phone,
+  Users,
+  Landmark,
+  FileSpreadsheet,
 } from 'lucide-react';
 import {
   AreaChart,
@@ -115,6 +118,69 @@ export const Dashboard: React.FC = () => {
             className="w-full sm:w-auto justify-center"
           >
             Create Finance Deal
+          </AccessibleButton>
+        </div>
+      </div>
+
+      {/* Quick Actions Bar */}
+      <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+          Quick Actions
+        </p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <AccessibleButton
+            variant="outline"
+            size="normal"
+            icon={Receipt}
+            onClick={() => setRepaymentModalOpen(true)}
+            className="justify-start text-left"
+          >
+            Record Repayment
+          </AccessibleButton>
+          <AccessibleButton
+            variant="outline"
+            size="normal"
+            icon={Users}
+            onClick={() => navigate('/clients')}
+            className="justify-start text-left"
+          >
+            Add Client
+          </AccessibleButton>
+          <AccessibleButton
+            variant="outline"
+            size="normal"
+            icon={PlusCircle}
+            onClick={() => navigate('/deals/new')}
+            className="justify-start text-left"
+          >
+            Create Deal
+          </AccessibleButton>
+          <AccessibleButton
+            variant="outline"
+            size="normal"
+            icon={TrendingUp}
+            onClick={() => navigate('/investors')}
+            className="justify-start text-left"
+          >
+            Add Investor
+          </AccessibleButton>
+          <AccessibleButton
+            variant="outline"
+            size="normal"
+            icon={Landmark}
+            onClick={() => navigate('/partners')}
+            className="justify-start text-left"
+          >
+            Add Partner
+          </AccessibleButton>
+          <AccessibleButton
+            variant="outline"
+            size="normal"
+            icon={FileSpreadsheet}
+            onClick={() => navigate('/reports')}
+            className="justify-start text-left"
+          >
+            View Reports
           </AccessibleButton>
         </div>
       </div>

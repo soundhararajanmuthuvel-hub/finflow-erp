@@ -32,7 +32,7 @@ export class NotificationController {
         return;
       }
 
-      const subscription = WebPushService.registerSubscription(companyId, userId, {
+      const subscription = await WebPushService.registerSubscription(companyId, userId, {
         endpoint,
         keys,
         userAgent: userAgent || req.headers['user-agent'],
@@ -59,7 +59,7 @@ export class NotificationController {
         return;
       }
 
-      const removed = WebPushService.removeSubscription(companyId, userId, endpoint);
+      const removed = await WebPushService.removeSubscription(companyId, userId, endpoint);
       sendSuccess(res, { removed }, 'Web push subscription removed');
     } catch (error: any) {
       sendError(res, error.message);
@@ -73,8 +73,8 @@ export class NotificationController {
     try {
       const companyId = req.user!.companyId;
       const userId = req.user!.id;
-      const preferences = WebPushService.getUserPreferences(companyId, userId);
-      const subscriptions = WebPushService.getSubscriptionsForUser(companyId, userId);
+      const preferences = await WebPushService.getUserPreferences(companyId, userId);
+      const subscriptions = await WebPushService.getSubscriptionsForUser(companyId, userId);
 
       sendSuccess(
         res,
@@ -103,7 +103,7 @@ export class NotificationController {
     try {
       const companyId = req.user!.companyId;
       const userId = req.user!.id;
-      const updated = WebPushService.updateUserPreferences(companyId, userId, req.body);
+      const updated = await WebPushService.updateUserPreferences(companyId, userId, req.body);
       sendSuccess(res, updated, 'Notification preferences updated');
     } catch (error: any) {
       sendError(res, error.message);

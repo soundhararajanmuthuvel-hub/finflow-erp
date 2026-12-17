@@ -173,7 +173,7 @@ export class SchedulerService {
                 '/repayments'
               );
 
-              await this.recordIdempotencyKey(idempotencyKey, company.id, sched.id, 'DUE_TOMORROW', tomorrowStr);
+              await this.recordIdempotencyKey(idempotencyKey, companyId, sch.id, 'DUE_TOMORROW', tomorrowStr);
               remindersSent++;
             }
           }
@@ -217,7 +217,7 @@ export class SchedulerService {
                 '/repayments'
               );
 
-              await this.recordIdempotencyKey(idempotencyKey, company.id, sched.id, 'DUE_TOMORROW', tomorrowStr);
+              await this.recordIdempotencyKey(idempotencyKey, companyId, sch.id, 'DUE_TOMORROW', tomorrowStr);
               overdueAlertsSent++;
             }
           }
